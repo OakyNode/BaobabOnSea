@@ -1,0 +1,264 @@
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fafaf8; min-height: 100vh;">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .carousel { position: relative; height: 600px; overflow: hidden; }
+    .carousel-image { position: absolute; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s ease-in-out; }
+    .carousel-image.active { opacity: 1; }
+    .carousel-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center; }
+    .carousel-text h1 { font-size: 48px; font-weight: 600; margin-bottom: 12px; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+    .carousel-text p { font-size: 18px; opacity: 0.95; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+    .carousel-dots { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 2; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.4); cursor: pointer; transition: all 0.3s; }
+    .dot.active { background: white; width: 28px; border-radius: 5px; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+    .section { padding: 60px 0; }
+    .section-title { font-size: 36px; font-weight: 600; text-align: center; margin-bottom: 48px; color: #1a1a18; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 0; }
+    .option-card { background: white; border-radius: 12px; border: 1px solid #e5e4e0; padding: 32px 24px; text-align: center; cursor: pointer; transition: all 0.3s; }
+    .option-card:hover { border-color: #0F6E56; box-shadow: 0 8px 24px rgba(15, 110, 86, 0.12); transform: translateY(-4px); }
+    .option-icon { font-size: 48px; margin-bottom: 16px; }
+    .option-card h3 { font-size: 22px; font-weight: 600; margin-bottom: 8px; color: #1a1a18; }
+    .option-card p { font-size: 14px; color: #888780; margin-bottom: 20px; line-height: 1.6; }
+    .option-price { font-size: 32px; font-weight: 600; color: #0F6E56; margin-bottom: 16px; }
+    .option-price-sub { font-size: 13px; color: #888780; }
+    .btn-book { background: #0F6E56; color: white; border: none; padding: 12px 28px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-book:hover { background: #085041; }
+    .btn-book:active { transform: scale(0.98); }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; }
+    .modal-backdrop.open { display: flex; align-items: center; justify-content: center; }
+    .modal { background: white; border-radius: 16px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
+    .modal-header { padding: 24px; border-bottom: 1px solid #e5e4e0; display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { font-size: 24px; font-weight: 600; color: #1a1a18; }
+    .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #888780; }
+    .modal-content { padding: 24px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #444441; }
+    .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1px solid #d3d1c7; border-radius: 6px; font-size: 14px; font-family: inherit; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #0F6E56; box-shadow: 0 0 0 3px rgba(15, 110, 86, 0.1); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .price-summary { background: #f1f0ed; border-radius: 8px; padding: 16px; margin: 20px 0; }
+    .summary-line { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+    .summary-line.total { font-size: 18px; font-weight: 600; border-top: 1px solid #d3d1c7; padding-top: 8px; margin-top: 8px; color: #0F6E56; }
+    .btn-submit { width: 100%; background: #0F6E56; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 12px; }
+    .btn-submit:hover { background: #085041; }
+    .btn-submit:active { transform: scale(0.98); }
+    .success-msg { display: none; background: #e1f5ee; border: 1px solid #0F6E56; color: #085041; padding: 12px 16px; border-radius: 6px; font-size: 14px; margin-bottom: 16px; }
+    @media (max-width: 768px) {
+      .carousel { height: 400px; }
+      .carousel-text h1 { font-size: 32px; }
+      .carousel-text p { font-size: 14px; }
+      .section-title { font-size: 28px; }
+      .options-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <div class="carousel">
+    <img src="/mnt/user-data/uploads/4U4A6782.JPG" class="carousel-image active" alt="Ocean view">
+    <img src="/mnt/user-data/uploads/4U4A6787.JPG" class="carousel-image" alt="Entertainment area">
+    <img src="/mnt/user-data/uploads/4U4A6779.JPG" class="carousel-image" alt="House exterior">
+    <img src="/mnt/user-data/uploads/4U4A6780.JPG" class="carousel-image" alt="Pool">
+    <img src="/mnt/user-data/uploads/4U4A6773.JPG" class="carousel-image" alt="Terrace">
+    
+    <div class="carousel-overlay">
+      <div class="carousel-text">
+        <h1>Baobab on Sea</h1>
+        <p>Stunning beachfront guesthouse in Ballito</p>
+      </div>
+    </div>
+    
+    <div class="carousel-dots">
+      <div class="dot active" onclick="goToSlide(0)" aria-label="Slide 1"></div>
+      <div class="dot" onclick="goToSlide(1)" aria-label="Slide 2"></div>
+      <div class="dot" onclick="goToSlide(2)" aria-label="Slide 3"></div>
+      <div class="dot" onclick="goToSlide(3)" aria-label="Slide 4"></div>
+      <div class="dot" onclick="goToSlide(4)" aria-label="Slide 5"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="section">
+      <h2 class="section-title">Choose Your Stay</h2>
+      <div class="options-grid">
+        <div class="option-card" onclick="openBooking('fullhouse', 12000)">
+          <div class="option-icon">🏠</div>
+          <h3>Entire House</h3>
+          <p>12 guests, fully equipped with all amenities, pool, entertainment areas</p>
+          <div class="option-price">R12,000<span class="option-price-sub">/night</span></div>
+          <button class="btn-book">Book Now</button>
+        </div>
+        
+        <div class="option-card" onclick="openBooking('room', 1600)">
+          <div class="option-icon">🛏️</div>
+          <h3>Individual Room</h3>
+          <p>Per room, perfect for smaller groups or solo travelers</p>
+          <div class="option-price">R1,600<span class="option-price-sub">/night</span></div>
+          <button class="btn-book">Book Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="bookingModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Book Your Stay</h2>
+        <button class="modal-close" onclick="closeBooking()">×</button>
+      </div>
+      
+      <div class="modal-content">
+        <div class="success-msg" id="successMsg">Booking request submitted! We'll contact you within 24 hours.</div>
+        
+        <form id="bookingForm" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Check-in</label>
+              <input type="date" id="checkIn" required>
+            </div>
+            <div class="form-group">
+              <label>Check-out</label>
+              <input type="date" id="checkOut" required>
+            </div>
+          </div>
+
+          <div class="form-group" id="roomsField" style="display: none;">
+            <label>Number of Rooms</label>
+            <select id="roomCount" onchange="updatePrice()">
+              <option value="1">1 room</option>
+              <option value="2">2 rooms</option>
+              <option value="3">3 rooms</option>
+              <option value="4">4 rooms</option>
+              <option value="5">5 rooms</option>
+              <option value="6">6 rooms</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="guestsField">
+            <label>Number of Guests</label>
+            <select id="guestCount">
+              <option value="1">1 guest</option>
+              <option value="2">2 guests</option>
+              <option value="4">4 guests</option>
+              <option value="6">6 guests</option>
+              <option value="8">8 guests</option>
+              <option value="10">10 guests</option>
+              <option value="12">12 guests</option>
+            </select>
+          </div>
+
+          <div class="price-summary">
+            <div class="summary-line">
+              <span id="priceLabel">Nightly rate:</span>
+              <span id="nightlyPrice">R12,000</span>
+            </div>
+            <div class="summary-line">
+              <span>Number of nights:</span>
+              <span id="nights">1</span>
+            </div>
+            <div class="summary-line total">
+              <span>Total:</span>
+              <span id="totalPrice">R12,000</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" id="guestName" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="guestEmail" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="guestPhone" required>
+          </div>
+
+          <button type="submit" class="btn-submit">Request Booking</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    let bookingType = 'fullhouse';
+    let nightlyRate = 12000;
+
+    function goToSlide(n) {
+      const images = document.querySelectorAll('.carousel-image');
+      const dots = document.querySelectorAll('.dot');
+      images.forEach(img => img.classList.remove('active'));
+      dots.forEach(dot => dot.classList.remove('active'));
+      currentSlide = n;
+      images[currentSlide].classList.add('active');
+      dots[currentSlide].classList.add('active');
+    }
+
+    function openBooking(type, rate) {
+      bookingType = type;
+      nightlyRate = rate;
+      document.getElementById('bookingModal').classList.add('open');
+      document.getElementById('modalTitle').textContent = type === 'fullhouse' ? 'Book Entire House' : 'Book a Room';
+      document.getElementById('roomsField').style.display = type === 'room' ? 'block' : 'none';
+      document.getElementById('guestCount').value = type === 'fullhouse' ? '12' : '1';
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('checkIn').min = today;
+      document.getElementById('checkIn').value = today;
+      updatePrice();
+    }
+
+    function closeBooking() {
+      document.getElementById('bookingModal').classList.remove('open');
+      document.getElementById('successMsg').style.display = 'none';
+      document.getElementById('bookingForm').reset();
+    }
+
+    function calculateNights() {
+      const checkIn = document.getElementById('checkIn').value;
+      const checkOut = document.getElementById('checkOut').value;
+      if (!checkIn || !checkOut) return 1;
+      const start = new Date(checkIn);
+      const end = new Date(checkOut);
+      return Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
+    }
+
+    function updatePrice() {
+      const nights = calculateNights();
+      document.getElementById('nights').textContent = nights;
+      
+      let rate = nightlyRate;
+      if (bookingType === 'room') {
+        const rooms = parseInt(document.getElementById('roomCount').value) || 1;
+        rate = nightlyRate * rooms;
+        document.getElementById('priceLabel').textContent = `Rate per night (${rooms} room${rooms > 1 ? 's' : ''}):`;
+      } else {
+        document.getElementById('priceLabel').textContent = 'Nightly rate:';
+      }
+      
+      document.getElementById('nightlyPrice').textContent = 'R' + rate.toLocaleString();
+      document.getElementById('totalPrice').textContent = 'R' + (rate * nights).toLocaleString();
+    }
+
+    document.getElementById('checkIn').addEventListener('change', updatePrice);
+    document.getElementById('checkOut').addEventListener('change', updatePrice);
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      document.getElementById('successMsg').style.display = 'block';
+      setTimeout(() => {
+        closeBooking();
+      }, 2500);
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('bookingModal');
+      if (event.target === modal) {
+        closeBooking();
+      }
+    }
+  </script>
+</div>
